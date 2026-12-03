@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Librería TechLab - Full Stack</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 1000px; margin: 24px auto; padding: 0 16px; background: #f7f7f7; color: #222; }
+    nav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; background: #fff; padding: 12px; border-radius: 8px; border: 1px solid #ddd; }
+    nav button { padding: 8px 14px; cursor: pointer; border: 1px solid #ccc; background: #f0f0f0; border-radius: 6px; }
+    nav button.active { background: #222; color: #fff; border-color: #222; }
+    .seccion { display: none; background: #fff; padding: 20px; border-radius: 8px; border: 1px solid #ddd; }
+    .seccion.activa { display: block; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; margin-top: 16px; }
+    .card { border: 1px solid #ddd; border-radius: 8px; padding: 14px; background: #fafafa; display: flex; flex-direction: column; justify-content: space-between; }
+    .card img { width: 100%; height: 140px; object-fit: cover; border-radius: 6px; margin-bottom: 8px; background: #e5e5e5; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    input, select, button { padding: 8px; border-radius: 6px; border: 1px solid #bbb; }
+    button { cursor: pointer; }
+    .alerta-stock { background: #fff3cd; border: 1px solid #ffe69c; padding: 10px 14px; border-radius: 6px; margin-top: 12px; }
+    .pedido-box { border: 1px solid #ddd; border-radius: 8px; padding: 14px; margin-top: 12px; background: #fafafa; }
+    .acciones { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <h1>Sistema de Librería — Back-End Java + Front-End</h1>
+
+  <nav>
+    <button class="nav-btn active" data-target="sec-inicio">Inicio</button>
+    <button class="nav-btn" data-target="sec-productos">Productos</button>
+    <button class="nav-btn" data-target="sec-categorias">Categorías</button>
+    <button class="nav-btn" data-target="sec-carrito">Carrito (<span id="contador-carrito">0</span>)</button>
+    <button class="nav-btn" data-target="sec-historial">Historial de Pedidos</button>
+  </nav>
+
+  <!-- INICIO -->
+  <section id="sec-inicio" class="seccion activa">
+    <h2>Resumen del sistema</h2>
+    <p>Total de libros en catálogo: <strong id="resumen-total">0</strong></p>
+    <div id="alertas-stock"></div>
+  </section>
+
+  <!-- PRODUCTOS -->
+  <section id="sec-productos" class="seccion">
+    <h2>Gestión de Productos</h2>
+
+    <h3>Agregar / Editar libro</h3>
+    <form id="form-libro">
+      <input type="hidden" id="libro-id" />
+      <div class="form-grid">
+        <input type="text" id="titulo" placeholder="Título / Nombre" required />
+        <input type="text" id="autor" placeholder="Autor" required />
+        <input type="text" id="categoria" placeholder="Categoría (ej. Novela, Ciencia)" required />
+        <input type="number" id="precio" placeholder="Precio" step="0.01" min="0" required />
+        <input type="number" id="stock" placeholder="Stock" min="0" required />
+        <input type="text" id="imagenUrl" placeholder="URL de imagen (opcional)" />
+        <input type="text" id="descripcion" placeholder="Descripción (opcional)" />
+      </div>
+      <button type="submit" id="btn-guardar-libro">Guardar libro</button>
+      <button type="button" id="btn-cancelar-edicion" style="display:none;">Cancelar edición</button>
+    </form>
+
+    <hr style="margin: 20px 0;" />
+
+    <h3>Buscar y listar productos</h3>
+    <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;">
+      <input type="text" id="buscar-texto" placeholder="Buscar por título o autor..." />
+      <button type="button" id="btn-buscar-texto">Buscar</button>
+      <input type="number" id="buscar-id" placeholder="Buscar por ID" min="1" style="width: 140px;" />
+      <button type="button" id="btn-buscar-id">Buscar ID</button>
+      <button type="button" id="btn-limpiar-filtro">Ver todos</button>
+    </div>
+
+    <div id="catalogo" class="grid"></div>
+  </section>
+
+  <!-- CATEGORÍAS -->
+  <section id="sec-categorias" class="seccion">
+    <h2>Explorar por Categoría</h2>
+    <select id="select-categoria">
+      <option value="">Todas las categorías</option>
+    </select>
+    <div id="catalogo-categoria" class="grid"></div>
+  </section>
+
+  <!-- CARRITO -->
+  <section id="sec-carrito" class="seccion">
+    <h2>Carrito y Realizar Pedido</h2>
+    <label>ID de Usuario: <input type="number" id="usuario-id" value="1" min="1" /></label>
+    <ul id="lista-carrito" style="margin-top: 14px;"></ul>
+    <p><strong>Total estimado:</strong> $<span id="total-carrito">0.00</span></p>
+    <button id="btn-comprar">Realizar pedido</button>
+    <button id="btn-vaciar-carrito" type="button">Vaciar carrito</button>
+    <p id="mensaje-pedido" style="margin-top: 12px; font-weight: bold;"></p>
+  </section>
+
+  <!-- HISTORIAL -->
+  <section id="sec-historial" class="seccion">
+    <h2>Historial de Pedidos por Usuario</h2>
+    <label>ID de Usuario: <input type="number" id="historial-usuario-id" value="1" min="1" /></label>
+    <button id="btn-cargar-historial" type="button">Consultar historial</button>
+    <div id="lista-historial"></div>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>
